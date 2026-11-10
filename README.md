@@ -70,8 +70,8 @@ Make sure you have the following installed on your machine:
 **Cloning the Repository**
 
 ```bash
-git clone https://github.com/JavaScript-Mastery-Pro/storage_management_solution.git
-cd storage_management_solution
+git clone https://github.com/Abdul-Farshad/StoreIt-storage_management_fullStack_applicaton.git
+cd StoreIt-storage_management_fullStack_applicaton
 ```
 
 **Installation**
