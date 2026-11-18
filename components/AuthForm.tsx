@@ -18,6 +18,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { createAccount } from "@/lib/actions/user.actions";
+import OTPModal from "./OTPModal";
 
 type FormType = "sign-in" | "sign-up";
 
@@ -48,21 +49,20 @@ const AuthForm = ({ type }: { type: FormType }) => {
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
-    setErrorMessage("")
-    console.log(values)
+    setErrorMessage("");
+    console.log(values);
     try {
-
       const user = await createAccount({
         fullName: values.fullName || "",
         email: values.email,
       });
-      console.log(user || 'no user')
+      console.log(user || "no user");
       setAccountId(user.accountId);
-    } catch(error) {
-      console.error(error)
-      setErrorMessage('Failed to create account. Please try again.')
+    } catch (error) {
+      console.error(error);
+      setErrorMessage("Failed to create account. Please try again.");
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
   };
 
@@ -144,13 +144,16 @@ const AuthForm = ({ type }: { type: FormType }) => {
               href={type === "sign-in" ? "/sign-up" : "/sign-in"}
               className="ml-1 font-medium text-brand"
             >
+              text-brand
               {type === "sign-in" ? "Sign-Up" : "Sign-In"}
             </Link>
           </div>
         </form>
       </Form>
-
-      {/* otp section */}
+      {/* OTP verification */}
+      {true && (
+        <OTPModal email={form.getValues("email")} accountId={accountId} />
+      )}
     </>
   );
 };
