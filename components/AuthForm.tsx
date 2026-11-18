@@ -17,19 +17,24 @@ import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { createAccount } from "@/lib/actions/user.actions";
 
 type FormType = "sign-in" | "sign-up";
 
 const authFormSchema = (formType: FormType) => {
   return z.object({
     email: z.string().email(),
-    fullName: formType === "sign-up" ? z.string().trim().min(2).max(50) : z.string().optional(),
+    fullName:
+      formType === "sign-up"
+        ? z.string().trim().min(2).max(50)
+        : z.string().optional(),
   });
 };
 
 const AuthForm = ({ type }: { type: FormType }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [accountId, setAccountId] = useState(null);
 
   const formSchema = authFormSchema(type);
 
@@ -42,7 +47,23 @@ const AuthForm = ({ type }: { type: FormType }) => {
   });
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    console.log(values);
+    setIsLoading(true);
+    setErrorMessage("")
+    console.log(values)
+    try {
+
+      const user = await createAccount({
+        fullName: values.fullName || "",
+        email: values.email,
+      });
+      console.log(user || 'no user')
+      setAccountId(user.accountId);
+    } catch(error) {
+      console.error(error)
+      setErrorMessage('Failed to create account. Please try again.')
+    } finally {
+      setIsLoading(false)
+    }
   };
 
   return (
