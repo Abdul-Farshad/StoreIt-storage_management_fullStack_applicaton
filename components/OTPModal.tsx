@@ -1,3 +1,5 @@
+"use client"
+
 import { useState } from "react";
 import {
   AlertDialog,
@@ -16,6 +18,9 @@ import {
 } from "@/components/ui/input-otp";
 import Image from "next/image";
 import { Button } from "./ui/button";
+import { sendEmailOTP, verifySecret } from "@/lib/actions/user.actions";
+import { useRouter } from "next/navigation";
+
 
 const OTPModal = ({
   accountId,
@@ -24,6 +29,7 @@ const OTPModal = ({
   accountId: string;
   email: string;
 }) => {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(true);
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -33,7 +39,9 @@ const OTPModal = ({
     setIsLoading(true);
 
     try {
-      // call API to verify the OTP
+      const sessionId = await verifySecret({accountId, password})
+
+      if(sessionId) router.push('/')
     } catch (error) {
       console.error("Failed to verify OTP", error);
     } finally {
@@ -42,7 +50,7 @@ const OTPModal = ({
   };
 
   const handleResendOtp = async () => {
-    // call API to resend Otp
+    await sendEmailOTP({email})
   };
 
   return (
@@ -60,7 +68,7 @@ const OTPModal = ({
               className="otp-close-button"
             />
           </AlertDialogTitle>
-          <AlertDialogDescription className="subtitile-2 text-center text-light-100">
+          <AlertDialogDescription className="subtitle-2 text-center text-light-100">
             We&apos;ve sent a code to{" "}
             <span className="pl-1 text-brand">{email}</span>
           </AlertDialogDescription>
