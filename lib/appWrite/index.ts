@@ -1,7 +1,7 @@
 
 'use server'
 
-import { Client , Account, Databases, Storage, Avatars} from "node-appwrite";
+import { Client , Account, Databases, Storage, Avatars, } from "node-appwrite";
 import { appWriteConfig } from "./config";
 import { cookies } from "next/headers";
 
@@ -28,7 +28,7 @@ export const createSessionClient = async () => {
 
 
 export const createAdminClient = async () => {
-    const client = new Client()
+    const client = new Client() 
     .setEndpoint(appWriteConfig.endpointUrl)
     .setProject(appWriteConfig.projectId)
     .setKey(appWriteConfig.secretKey)

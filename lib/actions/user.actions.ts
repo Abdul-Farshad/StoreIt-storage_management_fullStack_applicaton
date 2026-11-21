@@ -1,7 +1,7 @@
 "use server";
 
 import { ID, Query } from "node-appwrite";
-import { createAdminClient } from "../appWrite";
+import { createAdminClient, createSessionClient } from "../appWrite";
 import { appWriteConfig } from "../appWrite/config";
 import { parseStringify } from "../utils";
 import { cookies } from "next/headers";
@@ -15,7 +15,6 @@ const getUserByEmail = async (email: string) => {
     [Query.equal("email", [email])],
   );
 
-  console.log("inside getUserbyemail fn, after listDocument");
   return result.total > 0 ? result.documents[0] : null;
 };
 
@@ -43,7 +42,6 @@ export const createAccount = async ({
   email: string;
 }) => {
   const existingUser = await getUserByEmail(email);
-  console.log("after existing user");
 
   const accountId = await sendEmailOTP({ email });
   if (!accountId) throw new Error("Failed to send an OTP");
@@ -84,5 +82,33 @@ export const verifySecret = async ({
     return parseStringify({ sessionId: session.$id });
   } catch (error) {
     handleError(error, "Failed to verify OTP");
+  }
+};
+
+export const getCurrentUser = async () => {
+  try {
+    const { account } = await createSessionClient();
+    const { databases } = await createAdminClient();
+    let result;
+
+    try {
+      result = await account.get();
+    } catch (error) {
+      handleError(error, "No valid login session");
+      return null;
+    }
+
+    const user = await databases.listDocuments(
+      appWriteConfig.databaseId,
+      appWriteConfig.usersCollectionId,
+      [Query.equal("accountId", result.$id)],
+    );
+
+    if (user.total === 0) return null;
+
+    return parseStringify(user.documents[0]);
+  } catch (error) {
+    console.error("getCurrentUser error", error);
+    throw error;
   }
 };

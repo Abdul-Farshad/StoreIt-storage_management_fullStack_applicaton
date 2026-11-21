@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { useState } from "react";
 import {
@@ -21,7 +21,6 @@ import { Button } from "./ui/button";
 import { sendEmailOTP, verifySecret } from "@/lib/actions/user.actions";
 import { useRouter } from "next/navigation";
 
-
 const OTPModal = ({
   accountId,
   email,
@@ -39,9 +38,9 @@ const OTPModal = ({
     setIsLoading(true);
 
     try {
-      const sessionId = await verifySecret({accountId, password})
+      const sessionId = await verifySecret({ accountId, password });
 
-      if(sessionId) router.push('/')
+      if (sessionId) router.push("/");
     } catch (error) {
       console.error("Failed to verify OTP", error);
     } finally {
@@ -50,7 +49,7 @@ const OTPModal = ({
   };
 
   const handleResendOtp = async () => {
-    await sendEmailOTP({email})
+    await sendEmailOTP({ email });
   };
 
   return (
@@ -105,12 +104,12 @@ const OTPModal = ({
             <div className="subtitle-2 mt-2 text-center text-light-100">
               Didn&apos;t get a code?
               <Button
-              type='button'
-              variant="link"
-              className="pl-1 text-brand"
-              onClick={handleResendOtp}
+                type="button"
+                variant="link"
+                className="pl-1 text-brand"
+                onClick={handleResendOtp}
               >
-              Click to resend
+                Click to resend
               </Button>
             </div>
           </div>
