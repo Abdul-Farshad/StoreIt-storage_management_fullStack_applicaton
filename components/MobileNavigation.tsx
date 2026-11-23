@@ -14,6 +14,7 @@ import { Separator } from "./ui/separator";
 import { navItems } from "@/constants";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { signOutUser } from "@/lib/actions/user.actions";
 
 interface Props {
   ownerId: string;
@@ -99,7 +100,7 @@ const MobileNavigation = ({
 
           <div className="flex flex-col justify-between gap-5 pb-5">
             <FileUploader/>
-            <button type="submit" className="mobile-sign-out-button">
+            <button type="submit" className="mobile-sign-out-button" onClick={async () => await signOutUser()}>
               <Image
                 src="/assets/icons/logout.svg"
                 alt="logo"
