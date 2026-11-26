@@ -14,11 +14,13 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { createAccount, signInUser } from "@/lib/actions/user.actions";
 import OTPModal from "./OTPModal";
+import { useSearchParams, useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 type FormType = "sign-in" | "sign-up";
 
@@ -36,6 +38,16 @@ const AuthForm = ({ type }: { type: FormType }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [accountId, setAccountId] = useState(null);
+
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  useEffect(() => {
+    if (type === "sign-in" && searchParams.get("session") === "expired") {
+      toast.info("Your session has expired. Please sign in again");
+
+      router.replace("/sign-in");
+    }
+  }, [searchParams, router]);
 
   const formSchema = authFormSchema(type);
 

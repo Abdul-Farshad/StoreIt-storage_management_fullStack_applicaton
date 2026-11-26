@@ -395,11 +395,10 @@
   }
   .preview-item-name {
     @apply subtitle-2 mb-2 max-w-[300px] !important;
-    /* @apply subtitle-2 mb-2 line-clamp-1 max-w-[300px] !important; */
   }
 
   .error-toast {
-    @apply bg-red !rounded-[10px] !important;
+    @apply bg-red !rounded-[10px]  !important;
   }
 
   /* Header */

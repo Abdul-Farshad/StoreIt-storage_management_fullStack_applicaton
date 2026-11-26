@@ -87,14 +87,26 @@ export const verifySecret = async ({
 };
 
 export const getCurrentUser = async () => {
+  const sessionClient = await createSessionClient();
+
+  // no session cookie
+  if (!sessionClient) {
+    return { currentUser: null, sessionExpired: false };
+  }
+
   try {
     const { account } = await createSessionClient();
     const { databases } = await createAdminClient();
+
     let result;
 
     try {
       result = await account.get();
-    } catch (error) {
+    } catch (error: any) {
+      // Session is invalid or expired
+      if (error.code === 401 || error.type === "user_unauthorized") {
+        return { currentUser: null, sessionExpired: true };
+      }
       handleError(error, "No valid login session");
       return null;
     }
@@ -105,9 +117,9 @@ export const getCurrentUser = async () => {
       [Query.equal("accountId", result.$id)],
     );
 
-    if (user.total === 0) return null;
+    if (user.total === 0) return { currentUser: null, sessionExpired: false };
 
-    return parseStringify(user.documents[0]);
+    return {currentUser: parseStringify(user.documents[0]), sessionExpired: false};
   } catch (error) {
     console.error("getCurrentUser error", error);
     throw error;
@@ -126,17 +138,17 @@ export const signOutUser = async () => {
   }
 };
 
-export const signInUser = async ({email}: {email: string}) => {
+export const signInUser = async ({ email }: { email: string }) => {
   try {
-    const existingUser = await getUserByEmail(email)
+    const existingUser = await getUserByEmail(email);
     // User exists, Send Email OTP
-    if(existingUser){
-      await sendEmailOTP({email})
-      return parseStringify({accountId: existingUser.accountId})
+    if (existingUser) {
+      await sendEmailOTP({ email });
+      return parseStringify({ accountId: existingUser.accountId });
     }
 
-    return parseStringify({accountId: null, error: "User not found"})
-  } catch(error) {
-    handleError(error, 'Failed to sign in user')
+    return parseStringify({ accountId: null, error: "User not found" });
+  } catch (error) {
+    handleError(error, "Failed to sign in user");
   }
-}
+};

@@ -5,12 +5,18 @@ import { getCurrentUser } from "@/lib/actions/user.actions";
 import { redirect } from "next/navigation";
 
 import React from "react";
-import { Toaster } from "@/components/ui/toaster";
+
+import { Toaster } from "@/components/ui/sonner";
 
 const layout = async ({ children }: { children: React.ReactNode }) => {
-  const currentUser = await getCurrentUser();
+  const { currentUser, sessionExpired } = await getCurrentUser();
 
-  if (!currentUser) return redirect("/sign-in");
+  if (!currentUser) {
+    if (sessionExpired) {
+      return redirect("/sign-in?session=expired");
+    }
+    return redirect("/sign-in");
+  }
   return (
     <main className="flex h-screen">
       <SideBar {...currentUser} />
@@ -19,7 +25,7 @@ const layout = async ({ children }: { children: React.ReactNode }) => {
         <Header userId={currentUser.$id} accountId={currentUser.accountId} />
         <div className="main-content">{children}</div>
       </section>
-      <Toaster />
+      <Toaster position="bottom-right" richColors={true} closeButton />
     </main>
   );
 };
