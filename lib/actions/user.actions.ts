@@ -107,8 +107,7 @@ export const getCurrentUser = async () => {
       if (error.code === 401 || error.type === "user_unauthorized") {
         return { currentUser: null, sessionExpired: true };
       }
-      handleError(error, "No valid login session");
-      return null;
+      return handleError(error, "No valid login session");
     }
 
     const user = await databases.listDocuments(

@@ -7,7 +7,6 @@ import { cn, convertFileToUrl, getFileType } from "@/lib/utils";
 import Image from "next/image";
 import Thumbnail from "./Thumbnail";
 import { MAX_FILE_SIZE } from "@/constants";
-// import { useToast } from "@/hooks/use-toast";
 import { toast } from "sonner";
 import { uploadFile } from "@/lib/actions/file.actions";
 import { usePathname } from "next/navigation";
@@ -20,7 +19,7 @@ interface Props {
 
 const FileUploader = ({ ownerId, accountId, className }: Props) => {
   const [files, setFiles] = useState<File[]>([]);
-  // const { toast } = useToast();
+
   const path = usePathname();
 
   const onDrop = useCallback(
@@ -36,7 +35,8 @@ const FileUploader = ({ ownerId, accountId, className }: Props) => {
           return toast.error("File too large", {
             description: (
               <p>
-                <span className="line-clamp-2">{file.name}</span> is too large. Max file size is 50MB.
+                <span className="line-clamp-2">{file.name}</span> is too large.
+                Max file size is 50MB.
               </p>
             ),
           });
