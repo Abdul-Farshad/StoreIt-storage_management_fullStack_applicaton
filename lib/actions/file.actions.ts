@@ -63,7 +63,7 @@ export const uploadFile = async ({
   }
 };
 
-const createQueries = (currentUser: Models.Document) => {
+const createQueries = (currentUser: Models.Document, types: string[]) => {
   const queries = [
     Query.or([
       Query.equal("owner", [currentUser.$id]),
@@ -71,17 +71,19 @@ const createQueries = (currentUser: Models.Document) => {
     ]),
   ];
 
+  if (types.length > 0) queries.push(Query.equal("type", types));
+
   return queries;
 };
 
-export const getFiles = async () => {
+export const getFiles = async ({ types = [] }: GetFilesProps) => {
   const { databases } = await createAdminClient();
   try {
     const { currentUser } = await getCurrentUser();
 
     if (!currentUser) throw new Error("User not found");
 
-    const queries = createQueries(currentUser);
+    const queries = createQueries(currentUser, types);
 
     const files = await databases.listDocuments(
       appWriteConfig.databaseId,
@@ -158,12 +160,12 @@ export const deleteFile = async ({
       fileId,
     );
 
-    if(deletedFile) {
-      await storage.deleteFile(appWriteConfig.bucketCollectionId, bucketFileId)
+    if (deletedFile) {
+      await storage.deleteFile(appWriteConfig.bucketCollectionId, bucketFileId);
     }
 
     revalidatePath(path);
-    return parseStringify({status: 'success'});
+    return parseStringify({ status: "success" });
   } catch (error) {
     handleError(error, "Failed to delete file");
   }
