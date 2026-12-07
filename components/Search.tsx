@@ -17,7 +17,7 @@ const Search = () => {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const path = usePathname();
-  const [debouncedQuery] = useDebounce(query.trim(), 400);
+  const [debouncedQuery] = useDebounce(query.trim(), 300);
 
   useEffect(() => {
     if (query.length === 0) {
