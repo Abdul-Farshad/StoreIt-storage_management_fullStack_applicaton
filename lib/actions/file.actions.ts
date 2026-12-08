@@ -1,6 +1,6 @@
 "use server";
 
-import { createAdminClient } from "../appWrite";
+import { createAdminClient, createSessionClient } from "../appWrite";
 import { InputFile } from "node-appwrite/file";
 import { appWriteConfig } from "../appWrite/config";
 import { ID, Models, Query } from "node-appwrite";
@@ -81,8 +81,10 @@ const createQueries = (
   if (searchText) queries.push(Query.contains("name", searchText));
   if (limit) queries.push(Query.limit(limit));
 
-  const [sortBy, orderBy] =   sort.split('-')
-  queries.push(orderBy === 'asc' ? Query.orderAsc(sortBy) : Query.orderDesc(sortBy))
+  const [sortBy, orderBy] = sort.split("-");
+  queries.push(
+    orderBy === "asc" ? Query.orderAsc(sortBy) : Query.orderDesc(sortBy),
+  );
 
   return queries;
 };
@@ -184,5 +186,47 @@ export const deleteFile = async ({
     return parseStringify({ status: "success" });
   } catch (error) {
     handleError(error, "Failed to delete file");
+  }
+};
+
+// Total file space used
+export const getTotalSpaceUsed = async () => {
+  try {
+    const { databases } = await createAdminClient();
+    const { currentUser } = await getCurrentUser();
+    if (!currentUser) throw new Error("User not authenticated.");
+
+    const files = await databases.listDocuments(
+      appWriteConfig.databaseId,
+      appWriteConfig.filesCollectionId,
+      [Query.equal("owner", [currentUser.$id])],
+    );
+
+    const totalSpace = {
+      image: { size: 0, latestDate: "" },
+      document: { size: 0, latestDate: "" },
+      video: { size: 0, latestDate: "" },
+      audio: { size: 0, latestDate: "" },
+      other: { size: 0, latestDate: "" },
+      used: 0,
+      all: 2 * 1024 * 1024 * 1024 /* 2GB available bucket storage */,
+    };
+
+    files.documents.forEach((file) => {
+      const fileType = file.type as FileType;
+      totalSpace[fileType].size += file.size;
+      totalSpace.used += file.size;
+
+      if (
+        !totalSpace[fileType].latestDate ||
+        new Date(file.$updatedAt) > new Date(totalSpace[fileType].latestDate)
+      ) {
+        totalSpace[fileType].latestDate = file.$updatedAt;
+      }
+    });
+
+    return parseStringify(totalSpace);
+  } catch (error) {
+    handleError(error, "Error calculating total space used");
   }
 };
