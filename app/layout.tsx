@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import { Poppins } from "next/font/google";
+// @ts-expect-error Next.js processes global CSS imports at build time.
 import "./globals.css";
-import { cn } from "@/lib/utils";
-
 
 const poppins = Poppins({
   subsets: ["latin"],

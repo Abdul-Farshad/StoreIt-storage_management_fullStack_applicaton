@@ -1,6 +1,10 @@
 import AuthForm from "@/components/AuthForm";
-import React from "react";
+import React, { Suspense } from "react";
 
-const SignUp = () => <AuthForm type="sign-up" />;
+const SignUp = () => {
+  <Suspense fallback={<div>Loading...</div>}>
+    <AuthForm type="sign-up" />;
+  </Suspense>;
+};
 
 export default SignUp;
